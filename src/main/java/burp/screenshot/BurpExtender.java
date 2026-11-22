@@ -15,6 +15,7 @@ import burp.api.montoya.ui.editor.extension.ExtensionProvidedHttpRequestEditor;
 import burp.api.montoya.ui.editor.extension.ExtensionProvidedHttpResponseEditor;
 import burp.api.montoya.ui.editor.extension.HttpRequestEditorProvider;
 import burp.api.montoya.ui.editor.extension.HttpResponseEditorProvider;
+import burp.screenshot.artex.ArtexImportTab;
 import burp.screenshot.design.Theme;
 import burp.screenshot.engine.TemplateManager;
 import burp.screenshot.engine.TextCodec;
@@ -65,6 +66,7 @@ public class BurpExtender implements BurpExtension {
 
         api.userInterface().registerHttpRequestEditorProvider(new PocRequestEditorProvider());
         api.userInterface().registerHttpResponseEditorProvider(new PocResponseEditorProvider());
+        api.userInterface().registerSuiteTab("AI_agent", new ArtexImportTab(api));
 
         api.logging().logToOutput("Screenshot PoC loaded.");
         api.logging().logToOutput("  A \"" + TAB_CAPTION + "\" tab is available in Repeater, "
@@ -112,8 +114,11 @@ public class BurpExtender implements BurpExtension {
      * There is no way to ask for HTTP history alone.
      */
     static boolean showsPocTab(ToolSource source) {
+        // TARGET is what Burp reports for Site Map editors (verified with a ToolSource
+        // probe). Including it makes imported Artex items show ScreenshotPoC on both the
+        // request and the response without opening Repeater.
         return source != null
-                && source.isFromTool(ToolType.REPEATER, ToolType.LOGGER, ToolType.PROXY);
+                && source.isFromTool(ToolType.REPEATER, ToolType.LOGGER, ToolType.PROXY, ToolType.TARGET);
     }
 
     // ------------------------------------------------------------------ editors
